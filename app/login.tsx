@@ -10,6 +10,42 @@ export interface FormInput {
 
 export default function Login() {
   const [input, setInput] = useState<FormInput>({ email: "", password: "" });
+  const [inputError, setInputError] = useState({
+    email: "",
+    password: "",
+  });
+
+  const handleSubmit = () => {
+    // Initialize errors object
+    const errors = {
+      email: "",
+      password: "",
+    };
+
+    // Get values from input state
+    const { email, password } = input;
+
+    // Validate email
+    if (!email) {
+      errors.email = "email is required";
+    } else if (!email.includes("@")) {
+      errors.email = "Enter a valid email address";
+    }
+
+    // Validate password
+    if (!password) {
+      errors.password = "password is required";
+    }
+
+    // Set all errors at once
+    setInputError(errors);
+
+    // If no errors, proceed with submission
+    if (!errors.email && !errors.password) {
+      // TODO: Add your login logic here
+      console.log("Form is valid, submitting:", input);
+    }
+  };
 
   return (
     <View style={styles.container}>
@@ -20,18 +56,28 @@ export default function Login() {
           input={input}
           setInput={setInput}
         />
+        {inputError.email ? (
+          <Text style={{ color: "red", marginBlockEnd: 10 }}>
+            {inputError.email}
+          </Text>
+        ) : null}
         <Input
           placeholder="Enter your password"
           input={input}
           setInput={setInput}
         />
+        {inputError.password ? (
+          <Text style={{ color: "red", marginBlockEnd: 10 }}>
+            {inputError.password}
+          </Text>
+        ) : null}
         <Text>
           <Link href="/forgotpassword" style={styles.forgotPassword}>
             Forgot Password?
           </Link>
         </Text>
       </View>
-      <TouchableOpacity style={styles.button}>
+      <TouchableOpacity style={styles.button} onPress={handleSubmit}>
         <Text style={styles.buttonText}>Login</Text>
       </TouchableOpacity>
 
@@ -63,7 +109,7 @@ const styles = StyleSheet.create({
   inputContainer: {
     width: "100%",
     marginTop: 10,
-    gap: 18,
+    gap: 9,
   },
   forgotPassword: {
     fontSize: 14,

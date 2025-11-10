@@ -22,11 +22,16 @@ export default function Input({
     } else if (placeholder === "Enter your Location") {
       value = input.location;
       key = "location";
-    } else if (placeholder === "Password") {
+    } else if (placeholder === "Create password" || placeholder === "Enter your password") {
       value = input.password;
       key = "password";
     }
   }
+
+  const isPassword =
+    placeholder === "Password" ||
+    placeholder === "Enter your password" ||
+    placeholder === "Create password";
 
   return (
     <View style={styles.container}>
@@ -36,6 +41,7 @@ export default function Input({
         style={styles.input}
         onChangeText={(text) => setInput({ ...input, [key]: text })}
         autoFocus={placeholder == "Enter your email"}
+        secureTextEntry={isPassword}
       />
     </View>
   );

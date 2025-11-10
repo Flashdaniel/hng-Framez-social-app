@@ -8,9 +8,57 @@ export default function SignUp() {
   const [input, setInput] = useState({
     email: "",
     username: "",
-    location: "",
+    location: "Nigeria",
     password: "",
   });
+  const [inputError, setInputError] = useState({
+    email: "",
+    username: "",
+    password: "",
+  });
+
+  const handleSubmit = () => {
+    // Initialize errors object
+    const errors = {
+      email: "",
+      username: "",
+      password: "",
+    };
+
+    // Get values from input state
+    const { email, password, username } = input;
+
+    // Validate email
+    if (!email) {
+      errors.email = "email is required";
+    } else if (!email.includes("@")) {
+      errors.email = "Enter a valid email address";
+    }
+
+    // Validate username
+    if (!username) {
+      errors.username = "username is required";
+    } else if (username.length < 5) {
+      errors.username = "username length must be at least 5";
+    }
+
+    // Validate password
+    if (!password) {
+      errors.password = "password is required";
+    } else if (password.length < 8) {
+      errors.password = "password length must be at least 8";
+    }
+
+    // Set all errors at once
+    setInputError(errors);
+
+    // If no errors, proceed with submission
+    if (!errors.email && !errors.username && !errors.password) {
+      // TODO: Add your signup logic here
+      console.log("Form is valid, submitting:", input);
+    }
+  };
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Join the Conversation.</Text>
@@ -20,23 +68,38 @@ export default function SignUp() {
           input={input}
           setInput={setInput}
         />
+        {inputError.email ? (
+          <Text style={{ color: "red", marginBlockEnd: 10 }}>
+            {inputError.email}
+          </Text>
+        ) : null}
         <Input
           placeholder="Enter your username"
           input={input}
           setInput={setInput}
         />
+        {inputError.username ? (
+          <Text style={{ color: "red", marginBlockEnd: 10 }}>
+            {inputError.username}
+          </Text>
+        ) : null}
         <Input
           placeholder="Enter your Location"
           input={input}
           setInput={setInput}
         />
-        <Input placeholder="Password" input={input} setInput={setInput} />
+        <Input placeholder="Create password" input={input} setInput={setInput} />
+        {inputError.password ? (
+          <Text style={{ color: "red", marginBlockEnd: 10 }}>
+            {inputError.password}
+          </Text>
+        ) : null}
       </View>
       <View style={styles.checkboxContainer}>
         <CustomCheckbox />
       </View>
 
-      <TouchableOpacity style={styles.button}>
+      <TouchableOpacity style={styles.button} onPress={handleSubmit}>
         <Text style={styles.buttonText}>Sign Up</Text>
       </TouchableOpacity>
 
@@ -69,7 +132,7 @@ const styles = StyleSheet.create({
   inputContainer: {
     width: "100%",
     marginTop: 10,
-    gap: 18,
+    gap: 9,
   },
   checkboxContainer: {
     alignSelf: "flex-start",
