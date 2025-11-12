@@ -1,5 +1,6 @@
+import { useAuth } from "@/components/contexts/Authentication";
 import Input from "@/components/Input";
-import { Link } from "expo-router";
+import { Link, Redirect } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
@@ -8,10 +9,21 @@ export interface FormInput {
 }
 
 export default function ForgotPassword() {
+  const { user, loading } = useAuth();
   const [input, setInput] = useState<FormInput>({ email: "" });
   const [inputError, setInputError] = useState({
     email: "",
   });
+
+  // Show loading state while checking authentication
+  if (loading) {
+    return null; // or a loading spinner
+  }
+
+  // Redirect authenticated users to protected pages
+  if (user) {
+    return <Redirect href="/userprofile" />;
+  }
 
   const handleSubmit = () => {
     // Initialize errors object

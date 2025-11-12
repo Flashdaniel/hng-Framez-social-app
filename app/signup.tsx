@@ -1,10 +1,14 @@
+import { useAuth } from "@/components/contexts/Authentication";
 import CustomCheckbox from "@/components/CustomCheckbox";
 import Input from "@/components/Input";
-import { Link } from "expo-router";
+import { supabase } from "@/supabase";
+import { Link, Redirect, router } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import Toast from "react-native-toast-message";
 
 export default function SignUp() {
+  const { user, loading } = useAuth();
   const [input, setInput] = useState({
     email: "",
     username: "",
@@ -17,7 +21,17 @@ export default function SignUp() {
     password: "",
   });
 
-  const handleSubmit = () => {
+  // Show loading state while checking authentication
+  if (loading) {
+    return null; // or a loading spinner
+  }
+
+  // Redirect authenticated users to protected pages
+  if (user) {
+    return <Redirect href="/userprofile" />;
+  }
+
+  const handleSubmit = async () => {
     // Initialize errors object
     const errors = {
       email: "",
@@ -54,10 +68,71 @@ export default function SignUp() {
 
     // If no errors, proceed with submission
     if (!errors.email && !errors.username && !errors.password) {
-      // TODO: Add your signup logic here
-      console.log("Form is valid, submitting:", input);
+      const { error } = await supabase.auth.signUp({
+        email: email,
+        password: password,
+      });
+
+      if (error) {
+        Toast.show({
+          type: "error",
+          text1: "Sign Up failed",
+          text2: "Error while signing up",
+        });
+      } else {
+        const { error } = await supabase.from("user_profile").insert({
+          username,
+          email,
+          location: "Nigeria",
+          status: true,
+        });
+
+        if (error) {
+          Toast.show({
+            type: "error",
+            text1: "Profile creation falied",
+            text2: "Error while creating account profile",
+          });
+        } else {
+          // Sign in after successful signup
+          const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
+            email,
+            password,
+          });
+
+          if (signInError) {
+            Toast.show({
+              type: "error",
+              text1: "Failed to sign in after sign up",
+              text2: signInError.message,
+            });
+            return;
+          }
+
+          // Wait for session to be available
+          if (signInData?.session) {
+            // Give the auth state change listener a moment to update
+            await new Promise((resolve) => setTimeout(resolve, 100));
+
+            Toast.show({
+              type: "success",
+              text1: "Sign Up successful!",
+              text2: "Your account have been created",
+            });
+
+            router.replace("/userprofile");
+          } else {
+            Toast.show({
+              type: "error",
+              text1: "Session not available",
+              text2: "Please try logging in manually",
+            });
+          }
+        }
+      }
     }
   };
+
 
   return (
     <View style={styles.container}>
@@ -88,7 +163,11 @@ export default function SignUp() {
           input={input}
           setInput={setInput}
         />
-        <Input placeholder="Create password" input={input} setInput={setInput} />
+        <Input
+          placeholder="Create password"
+          input={input}
+          setInput={setInput}
+        />
         {inputError.password ? (
           <Text style={{ color: "red", marginBlockEnd: 10 }}>
             {inputError.password}

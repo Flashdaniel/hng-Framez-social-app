@@ -1,7 +1,10 @@
+import { useAuth } from "@/components/contexts/Authentication";
 import Input from "@/components/Input";
-import { Link } from "expo-router";
+import { supabase } from "@/supabase";
+import { Link, Redirect, router } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import Toast from "react-native-toast-message";
 
 export interface FormInput {
   email: string;
@@ -9,13 +12,24 @@ export interface FormInput {
 }
 
 export default function Login() {
+  const { user, loading } = useAuth();
   const [input, setInput] = useState<FormInput>({ email: "", password: "" });
   const [inputError, setInputError] = useState({
     email: "",
     password: "",
   });
 
-  const handleSubmit = () => {
+  // Show loading state while checking authentication
+  if (loading) {
+    return null; // or a loading spinner
+  }
+
+  // Redirect authenticated users to protected pages
+  if (user) {
+    return <Redirect href="/userprofile" />;
+  }
+
+  const handleSubmit = async () => {
     // Initialize errors object
     const errors = {
       email: "",
@@ -42,8 +56,38 @@ export default function Login() {
 
     // If no errors, proceed with submission
     if (!errors.email && !errors.password) {
-      // TODO: Add your login logic here
-      console.log("Form is valid, submitting:", input);
+      try {
+        const { data, error } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+
+        if (error) {
+          Toast.show({
+            type: "error",
+            text1: "Login failed",
+            text2: error.message || "Invalid email or password",
+          });
+        } else if (data?.session) {
+          // Give the auth state change listener a moment to update
+          await new Promise((resolve) => setTimeout(resolve, 100));
+
+          Toast.show({
+            type: "success",
+            text1: "Login successful!",
+            text2: "Welcome back!",
+          });
+
+          router.replace("/userprofile");
+        }
+      } catch (error) {
+        console.error("Login error:", error);
+        Toast.show({
+          type: "error",
+          text1: "Login failed",
+          text2: "An error occurred while logging in",
+        });
+      }
     }
   };
 
